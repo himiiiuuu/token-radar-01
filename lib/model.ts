@@ -241,7 +241,10 @@ export function impliedValue(
   const growthMult = 1 + (growthPct / 100) * model.growth_weight;
   const ageForModel = age ?? model.unknown_age_days;
   const maturityMult = model.maturity_floor + (Math.min(Math.max(ageForModel, 0), model.maturity_days) / model.maturity_days) * model.maturity_range;
-  const { multiple, n, fallback } = multipleFor(protocol.category, comps, model);
+  const { multiple: rawMultiple, n, fallback } = multipleFor(protocol.category, comps, model);
+  // The multiple is quoted to 4 decimals before it is used, so the dashboard's
+  // recomputation from the quoted multiple reproduces this implied value exactly.
+  const multiple = round4(rawMultiple);
   const implied = Math.max(1, Math.round(protocol.tvl_usd * multiple * growthMult * maturityMult));
   return { implied, multiple, compsN: n, fallback, growthPct, growthMult, maturityMult, age };
 }
